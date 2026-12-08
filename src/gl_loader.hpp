@@ -9,6 +9,11 @@
 #define APIENTRY
 #endif
 
+// Linux/macOS <GL/gl.h> already declares this GL 1.3 function by name.
+#ifndef _WIN32
+#define glActiveTexture app_glActiveTexture
+#endif
+
 using GLchar = char;
 using GLsizeiptr = std::ptrdiff_t;
 using GLintptr = std::ptrdiff_t;

@@ -43,8 +43,7 @@ FetchContent_Declare(
 FetchContent_Declare(
     stb
     GIT_REPOSITORY https://github.com/nothings/stb.git
-    GIT_TAG        master
-    GIT_SHALLOW    TRUE
+    GIT_TAG        6b5799bae8a1fe3792691ef4b72ae26434c3e799
 )
 
 FetchContent_Declare(
@@ -123,3 +122,25 @@ endif()
 if(MINGW)
     target_link_options(SplineExtruder PRIVATE -static)
 endif()
+
+# ---------------------------------------------------------------------------
+# Headless unit tests (SplineEngine + GLM only)
+# ---------------------------------------------------------------------------
+enable_testing()
+
+add_executable(SplineTests
+    tests/test_spline.cpp
+    src/SplineEngine.cpp
+)
+target_include_directories(SplineTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(SplineTests PRIVATE glm::glm)
+set_target_properties(SplineTests PROPERTIES CXX_EXTENSIONS OFF)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(SplineTests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+if(MINGW)
+    target_link_options(SplineTests PRIVATE -static)
+endif()
+
+add_test(NAME SplineTests COMMAND SplineTests)

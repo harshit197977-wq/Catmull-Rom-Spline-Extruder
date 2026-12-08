@@ -563,7 +563,9 @@ int run(const CliInputs& in) {
                     float w = params.width;
                     if (kUp) w += kWidthNudge;
                     if (kDn) w -= kWidthNudge;
-                    params.width = std::clamp(w, kMinWidth, kMaxWidth);
+                    // A CLI width outside the slider range must not snap the wrong way.
+                    params.width = std::clamp(w, std::min(kMinWidth, params.width),
+                                              std::max(kMaxWidth, params.width));
                     paramsDirty = true;
                 }
             }
@@ -618,7 +620,7 @@ int run(const CliInputs& in) {
                                                   "%.2f", ImGuiSliderFlags_AlwaysClamp);
                     changed |= ImGui::SliderInt("Subdivisions", &params.samples, 2, 96,
                                                 "%d", ImGuiSliderFlags_AlwaysClamp);
-                    changed |= ImGui::SliderFloat("UV Repeat Scale", &params.uvScale, 0.1f, 5.0f,
+                    changed |= ImGui::SliderFloat("UV Repeat Scale", &params.uvScale, 0.1f, 1.0f / kMinWidth,
                                                   "%.2f", ImGuiSliderFlags_AlwaysClamp);
                     changed |= ImGui::SliderFloat("Miter Limit", &params.miterLimit, 1.0f, 6.0f,
                                                   "%.2f", ImGuiSliderFlags_AlwaysClamp);

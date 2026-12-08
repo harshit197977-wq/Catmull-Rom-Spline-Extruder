@@ -180,8 +180,21 @@ void addStrip(ExtrudedMesh& mesh,
     for (std::size_t i = 0; i + 1 < a.size(); ++i) {
         const auto a0 = base + static_cast<std::uint32_t>(2 * i);
         const std::uint32_t b0 = a0 + 1, a1 = a0 + 2, b1 = a0 + 3;
-        addTriangle(mesh, a0, a1, b1);
-        addTriangle(mesh, a0, b1, b0);
+        // Pinned rails can fold one half of a quad over; the other diagonal
+        // is then usually valid.
+        const glm::vec3 face = normals[i] + normals[i + 1];
+        const auto folded = [&](std::uint32_t p, std::uint32_t q, std::uint32_t r) {
+            const glm::vec3& o = mesh.vertices[p].pos;
+            return glm::dot(glm::cross(mesh.vertices[q].pos - o,
+                                       mesh.vertices[r].pos - o), face) < 0.0f;
+        };
+        if (folded(a0, a1, b1) || folded(a0, b1, b0)) {
+            addTriangle(mesh, a0, a1, b0);
+            addTriangle(mesh, a1, b1, b0);
+        } else {
+            addTriangle(mesh, a0, a1, b1);
+            addTriangle(mesh, a0, b1, b0);
+        }
     }
 }
 

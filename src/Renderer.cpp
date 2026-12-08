@@ -515,7 +515,7 @@ void SplineRenderer::render(const glm::mat4& view,
     GLint previousDepthFunc = GL_LESS;
     glGetIntegerv(GL_DEPTH_FUNC, &previousDepthFunc);
 
-    setCapability(GL_DEPTH_TEST, opts.is3DCamera);
+    setCapability(GL_DEPTH_TEST, true);   // 2D view must respect elevation too
     glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_TRUE);
     glEnable(GL_BLEND);
